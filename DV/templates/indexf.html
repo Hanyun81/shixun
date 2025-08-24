@@ -1,0 +1,43 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="renderer" content="webkit">
+    <title>中国房价数据分析系统</title>
+    <link rel="stylesheet" href="{% static 'css/pintuer.css' %}">
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+    <script src="{% static 'js/jquery-3.2.1.min.js' %}" type="text/javascript"></script>
+
+    <style>
+        html, body {
+            height: 92.5%;
+        }
+    </style>
+    {% block head %}{% endblock %}
+</head>
+<body style="height: 100%;">
+    <div class="header bg-main">
+        <div class="logo margin-big-left fadein-top">
+            <h1>
+                <img src="{% static 'img/doi.jpeg' %}" class="radius-circle rotate-hover" height="50" alt="" />
+                实训一组
+            </h1>
+        </div>
+        <div class="head-l">
+            <a href="javascript:openUrl('{% url 'DV:sichuan' %}')" class="button button-little bg-blue"  >四川省各地区房价</a> &nbsp;&nbsp;
+            <a href="javascript:openUrl('{% url 'DV:show' %}')" class="button button-little bg-blue">中国各省份数据分析概览</a> &nbsp;&nbsp;
+        </div>
+    </div>
+    
+    {% block content %}{% endblock %}
+</body>
+</html>
+<script>
+    // 打开中间页面
+    function openUrl(url) {
+        document.querySelector("iframe").src = url;
+    }
+</script>

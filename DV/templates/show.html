@@ -1,0 +1,97 @@
+{% extends 'indexf.html' %}
+{% load static %}
+{% block head %}
+    <meta charset="UTF-8">
+    <title>中国平均房价数据分析概览</title>
+    <!--引用的资源 -->
+    <script src="{% static 'js/jquery-2.1.1.min.js' %}"></script>
+    <script>
+        // 直接用后端传递的JSON数据
+        var provinceData = {{ province_data|safe }};
+        var changeData = {{ change_data|safe }};
+
+        console.log(provinceData)
+        console.log(changeData)
+    </script>
+    <link rel="stylesheet" href="{% static 'css/common.css' %}">
+    <link rel="stylesheet" href="{% static 'css/map.css' %}">
+    <!--引用的资源 -->
+{% endblock %}
+{% block content %}
+    <div class="data">
+        <div class="data-title">
+            <div class="title-center ">中国平均房价数据分析概览</div>
+        </div>
+        <div class="data-content">
+            <div class="con-left fl">
+                <div class="info boxstyle" style="height: 600px;">
+                    <div class="title">环比数据统计</div>
+                    <div class="info-main">
+                        <div id="echarts_1" style="height: 500px;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="con-center fl">
+                <div class="map-num">
+                    <p>中国各省份平均房价（元/㎡）</p>
+                </div>
+                <div class="cen-top map" id="map"></div>
+            </div>
+
+            <div class="con-right fr">
+                <div class="right-top boxstyle">
+                    <div class="title">
+                        <div id="scrollingData"></div>
+                        <span>房价素质前五</span>
+                        <style>
+                        #scrollingData {
+                            overflow: hidden;
+                            white-space: nowrap;
+                            box-sizing: border-box;
+                            width: 100%;
+                            height: 40px;
+                            line-height: 40px;
+                            border: 1px solid #00bfff;
+                            margin-top: 10px;
+                        }
+                        #scrollingData span {
+                            display: inline-block;
+                            padding: 0 10px;
+                            color: #ffffff;
+                        }
+                        </style>
+                    </div>
+                    <div id="echarts_4" class="charts"></div>
+                </div>
+                <div class="right-center boxstyle">
+                    <div class="title">
+                        <span>房价素质前五省份</span>
+                    </div>
+                    <div id="echarts_5" class="charts"></div>
+                </div>
+                <div class="right-bottom boxstyle">
+                    <div class="title">
+                        <span>点击切换页面</span>
+                        <div style="text-align: center; margin-top: 0px;">
+                        <img id="gif" src="{% static 'img/doro.gif' %}" alt="Animated GIF" style="max-width: 1400px; height: 209px;">
+                            <script>
+                                // 在模板中生成 URL 并存储为一个变量
+                                var sichuanUrl = "{% url 'DV:sichuan' %}";
+                                var toggleButton = document.getElementById('gif');
+                                toggleButton.addEventListener('click', function() {
+                                    window.location.href = sichuanUrl; // 使用变量
+                                });
+                            </script>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="{% static 'js/echarts.min.js' %}"></script>
+    <script src="{% static 'js/china.js' %}"></script>
+    <script src="{% static 'js/echarts - 副本.js' %}"></script>
+
+    
+{% endblock %}

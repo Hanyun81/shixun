@@ -1,0 +1,154 @@
+{% load static %}  <!-- 必须放在第一行 -->
+<!DOCTYPE html>
+{#fetch('/api/map-data/')#}
+{#    .then(response => response.json())#}
+{#    .then(data => {#}
+{#        myChart.setOption({#}
+{#            series: [{#}
+{#                data: data#}
+{#            }]#}
+{#        });#}
+{#    });#}
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>中国地图可视化</title>
+    <script src="{% static 'map/../../static/js/map.echarts.min.js' %}"></script>
+    <style>
+        #china-map {
+            width: 100%;
+            height: 600px;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body>
+    <h2>调试信息：</h2>
+
+    <!-- 1. 打印map_data -->
+    <div style="background: #f5f5f5; padding: 10px; margin: 10px;">
+        <h3>地图JSON数据 (map_data):</h3>
+        <pre>{{ map_data|safe }}</pre>
+    </div>
+
+    <!-- 2. 打印chart_data -->
+    <div style="background: #f5f5f5; padding: 10px; margin: 10px;">
+        <h3>图表数据 (chart_data):</h3>
+        <pre>{{ chart_data|safe }}</pre>
+    </div>
+
+    <!-- 3. 实际地图容器 -->
+    <div id="china-map" style="width: 100%; height: 600px;"></div>
+
+    <script src="{% static 'map/../../static/js/map.echarts.min.js' %}"></script>
+    <script>
+        // 4. 在控制台打印数据
+        console.log("map_data:", JSON.parse('{{ map_data|escapejs }}'));
+        console.log("chart_data:", JSON.parse('{{ chart_data|escapejs }}'));
+
+        // 初始化地图
+        try {
+            const mapData = JSON.parse('{{ map_data|escapejs }}');
+            const chartData = JSON.parse('{{ chart_data|escapejs }}');
+            const values = chartData.map(item => item.value);
+            const minValue = Math.min(...values);
+            const maxValue = Math.max(...values);
+
+            echarts.registerMap('china', mapData);
+
+            const chart = echarts.init(document.getElementById('china-map'));
+            chart.setOption({
+                series: [{
+                    type: 'map',
+                    map: 'china',
+                    data: chartData,
+                    label: {
+                        show: true,
+                        formatter: params => {
+                          const item = chartData.find(d => d.name === params.name);
+                          return item ? `${params.name}\n${item.value}` : params.name;
+                    },
+                    color: '#333',  // 文字颜色
+                    fontSize: 10,
+                    lineHeight: 14
+                    },
+                    emphasis: {  // 悬浮高亮
+                        label: { show: true },
+                    }
+                }],
+                visualMap :{
+                  type: 'continuous',
+                  min: minValue,  // 数据最小值
+                  max: maxValue, // 数据最大值
+                  inRange: {
+                    color: ['#e0f3f8', '#abd9e9', '#74add1', '#4575b4', '#313695']
+                  },
+                  text: ['高', '低'],
+                  calculable: true  // 显示拖拽手柄
+                  },
+            });
+
+            // ✅ 显示工具栏（明确配置）
+            chart.setOption({
+              toolbox: {  // 关键配置
+                show: true,
+                feature: {
+                  saveAsImage: {},
+                  restore: {},
+                  dataView: {}
+                }
+              },
+              series: [{ type: 'map', map: 'china' }]
+            });
+
+        } catch (error) {
+            console.error("初始化错误:", error);
+            document.getElementById('china-map').innerHTML =
+                `<p style="color:red">错误: ${error.message}</p>`;
+        }
+    </script>
+</body>
+<body>
+{#    <div id="china-map" style="width: 100%; height: 600px;"></div>#}
+{##}
+{#    <script src="{% static 'map/js/map.echarts.min.js' %}"></script>#}
+
+    <script>
+        // 初始化图表
+        var myChart = echarts.init(document.getElementById('china-map'));
+
+        // 配置项（示例）
+        var option = {
+            title: {
+                text: '中国地图',
+                left: 'center'
+            },
+            tooltip: {
+                trigger: 'item',
+                formatter: '{b}'
+            },
+            series: [{
+                name: '中国地图',
+                type: 'map',
+                map: 'china',
+                roam: true,
+                label: {
+                    show: true
+                },
+                data: [
+                    {name: '北京', value: 100},
+                    {name: '上海', value: 200}
+                ]
+            }]
+        };
+
+        // 使用配置项显示图表
+        myChart.setOption(option);
+
+        // 响应窗口大小变化
+        window.addEventListener('resize', function() {
+            myChart.resize();
+        });
+    </script>
+</body>
+</html>

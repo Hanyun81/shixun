@@ -1,0 +1,24 @@
+{#<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>#}
+{#<div id="external-html-content"></div>#}
+{#<script>#}
+{#   (document).ready(function() {.ajax({#}
+{#           url: 'external.html',#}
+{#           dataType: 'html',#}
+{#           success: function(data) {#}
+{#               $('#external-html-content').html(data);#}
+{#           }#}
+{#       });#}
+{#   });#}
+{#</script>#}
+<!DOCTYPE html>
+<html lang="">
+<head>
+   <meta charset="UTF-8">
+   <title>加载外部HTML文件示例</title>
+</head>
+<body>
+   <h1>这是Django模板中的内容</h1>
+   <div style="width:800px;height:600px">{% include 'china_map.html' %}</div>
+
+</body>
+</html>
