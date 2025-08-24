@@ -1,0 +1,270 @@
+{% extends 'index.html' %}
+{% load static %}
+{% block head %}
+    <meta charset="UTF-8">
+    <title>中国平均房价数据分析概览</title>
+    <!--引用的资源 -->
+    <script src="{% static 'js/jquery-2.1.1.min.js' %}"></script>
+    
+    {# 数据传递脚本块 - 从Django后端接收数据并传递给前端JavaScript #}
+    <script>
+        // 从Django后端接收省份房价数据（JSON格式）
+        // province_data: 包含各省份房价信息的数组
+        var provinceData = {{ province_data|safe }};
+        
+        // 从Django后端接收环比变化数据（JSON格式）
+        // change_data: 包含各省份房价环比变化信息的数组
+        var changeData = {{ change_data|safe }};
+        
+        // 当前时间
+        var currentDate = '{{ current_date|default:"" }}';
+
+        // 在浏览器控制台输出数据，用于调试
+        console.log('省份房价数据:', provinceData);
+        console.log('环比变化数据:', changeData);
+        console.log('当前时间:', currentDate);
+    </script>
+    
+    <!-- 引入样式文件 -->
+    {# 通用样式文件，定义页面基础样式 #}
+    <link rel="stylesheet" href="{% static 'css/common.css' %}">
+    {# 地图专用样式文件，定义地图相关样式 #}
+    <link rel="stylesheet" href="{% static 'css/map.css' %}">
+    {# 时间控件样式文件 #}
+    <link rel="stylesheet" href="{% static 'css/time-controls.css' %}">
+{% endblock %}
+
+{# 定义页面主体内容块 #}
+{% block content %}
+    {# 主数据展示容器 #}
+    <div class="data">
+        {# 页面标题区域 #}
+        <div class="data-title">
+            <div class="title-center">中国平均房价数据分析概览</div>
+            
+            <!-- 时间切换控件 -->
+            <div class="time-controls" id="timeControls">
+                <label for="timeSelect">选择时间：</label>
+                <select id="timeSelect">
+                    <option value="">加载中...</option>
+                </select>
+                <button onclick="applyTimeSelection()">应用</button>
+                <button onclick="refreshTimeList()">刷新</button>
+                <div class="current-time-display" id="currentTimeDisplay">
+                    当前时间：{{ current_date|default:"最新数据" }}
+                </div>
+            </div>
+        </div>
+        
+        {# 主要内容区域 - 采用左中右三栏布局 #}
+        <div class="data-content">
+            
+            {# 左侧栏 - 环比数据统计图表 #}
+            <div class="con-left fl">
+                <div class="info boxstyle" style="height: 600px;">
+                    <div class="title">环比数据统计</div>
+                    <div class="info-main">
+                        {# ECharts图表容器 - 用于显示环比变化趋势图 #}
+                        <div id="echarts_1" style="height: 500px;"></div>
+                    </div>
+                </div>
+            </div>
+            
+            {# 中间栏 - 中国地图展示区域 #}
+            <div class="con-center fl">
+                <div class="map-num">
+                    <p>中国各省份平均房价（元/㎡）</p>
+                </div>
+                {# 中国地图容器 - 用于显示各省份房价热力图 #}
+                <div class="cen-top map" id="map"></div>
+            </div>
+
+            {# 右侧栏 - 排行榜和导航区域 #}
+            <div class="con-right fr">
+                
+                {# 右上区域 - 房价排行榜 #}
+                <div class="right-top boxstyle">
+                    <div class="title">
+                        {# 滚动数据展示区域 #}
+                        <div id="scrollingData"></div>
+                        <span>房价水平前五</span>
+                        
+                        {# 滚动数据区域的样式定义 #}
+                        <style>
+                        #scrollingData {
+                            overflow: hidden;           /* 隐藏溢出内容 */
+                            white-space: nowrap;        /* 文本不换行 */
+                            box-sizing: border-box;     /* 盒模型设置 */
+                            width: 100%;                /* 宽度占满容器 */
+                            height: 40px;               /* 固定高度 */
+                            line-height: 40px;          /* 行高等于高度，实现垂直居中 */
+                            border: 1px solid #00bfff;  /* 蓝色边框 */
+                            margin-top: 10px;           /* 上边距 */
+                        }
+                        #scrollingData span {
+                            display: inline-block;      /* 行内块级元素 */
+                            padding: 0 10px;            /* 左右内边距 */
+                            color: #ffffff;             /* 白色文字 */
+                        }
+                        </style>
+                    </div>
+                    {# 房价排行榜图表容器 #}
+                    <div id="echarts_4" class="charts"></div>
+                </div>
+                
+                {# 右中区域 - 省份排行榜 #}
+                <div class="right-center boxstyle">
+                    <div class="title">
+                        <span>房价水平前五省份</span>
+                    </div>
+                    {# 省份排行榜图表容器 #}
+                    <div id="echarts_5" class="charts"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    {# 引入JavaScript库和脚本文件 #}
+    <!-- 引入ECharts图表库 -->
+    <script src="{% static 'js/echarts.min.js' %}"></script>
+    <!-- 引入中国地图数据文件 -->
+    <script src="{% static 'js/china.js' %}"></script>
+
+    <!-- 引入中国地图初始化脚本 -->
+    <script src="{% static 'js/map-init.js' %}" defer></script>
+    <!-- 引入边栏图表初始化脚本 -->
+    <script src="{% static 'js/sidebar-charts.js' %}"></script>
+    
+    <!-- 时间控件功能脚本 -->
+    <script>
+        // 页面加载完成后初始化时间控件
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAvailableDates();
+        });
+        
+        // 加载可用的时间列表
+        async function loadAvailableDates() {
+            try {
+                const timeControls = document.getElementById('timeControls');
+                timeControls.classList.add('loading');
+                
+                const response = await fetch('/DV/api/available_dates');
+                const data = await response.json();
+                
+                const timeSelect = document.getElementById('timeSelect');
+                timeSelect.innerHTML = '';
+                
+                // 添加默认选项
+                const defaultOption = document.createElement('option');
+                defaultOption.value = '';
+                defaultOption.textContent = '最新数据';
+                timeSelect.appendChild(defaultOption);
+                
+                // 添加时间选项
+                data.dates.forEach(date => {
+                    const option = document.createElement('option');
+                    option.value = date;
+                    option.textContent = date;
+                    
+                    // 如果是当前时间，设置为选中
+                    if (date === currentDate) {
+                        option.selected = true;
+                    }
+                    
+                    timeSelect.appendChild(option);
+                });
+                
+                timeControls.classList.remove('loading');
+                console.log('时间列表加载成功:', data.dates);
+                
+            } catch (error) {
+                console.error('加载时间列表失败:', error);
+                document.getElementById('timeSelect').innerHTML = '<option value="">加载失败</option>';
+                document.getElementById('timeControls').classList.remove('loading');
+            }
+        }
+        
+        // 刷新时间列表
+        function refreshTimeList() {
+            loadAvailableDates();
+        }
+        
+        // 应用时间选择
+        function applyTimeSelection() {
+            const selectedDate = document.getElementById('timeSelect').value;
+            const currentUrl = new URL(window.location);
+            
+            if (selectedDate) {
+                // 添加时间参数
+                currentUrl.searchParams.set('date', selectedDate);
+            } else {
+                // 移除时间参数（使用最新数据）
+                currentUrl.searchParams.delete('date');
+            }
+            
+            // 跳转到新URL
+            window.location.href = currentUrl.toString();
+        }
+        
+        // 动态更新地图数据（不刷新页面）
+        async function updateMapDataDynamically(selectedDate) {
+            try {
+                const timeControls = document.getElementById('timeControls');
+                timeControls.classList.add('loading');
+                
+                // 构建API URL
+                let apiUrl = '/DV/api/dynamic_data?mode=china';
+                if (selectedDate) {
+                    apiUrl += `&date=${selectedDate}`;
+                }
+                
+                const response = await fetch(apiUrl);
+                const data = await response.json();
+                
+                // 更新全局数据变量
+                provinceData = data.province_data;
+                changeData = data.change_data;
+                
+                // 重新初始化地图
+                if (window.initChinaMap) {
+                    window.initChinaMap();
+                }
+                
+                // 重新初始化边栏图表
+                if (window.updateSidebarCharts) {
+                    window.updateSidebarCharts(provinceData, changeData);
+                }
+                
+                // 更新时间显示
+                updateTimeDisplay(selectedDate);
+                
+                timeControls.classList.remove('loading');
+                console.log('地图和边栏图表数据更新成功:', data);
+                
+            } catch (error) {
+                console.error('更新数据失败:', error);
+                timeControls.classList.remove('loading');
+            }
+        }
+        
+        // 监听时间选择器的回车键
+        document.getElementById('timeSelect').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                applyTimeSelection();
+            }
+        });
+        
+        // 更新时间显示
+        function updateTimeDisplay(date) {
+            const display = document.getElementById('currentTimeDisplay');
+            if (date) {
+                display.textContent = `当前时间：${date}`;
+            } else {
+                display.textContent = '当前时间：最新数据';
+            }
+        }
+        
+        // 初始化时更新时间显示
+        updateTimeDisplay(currentDate);
+    </script>
+{% endblock %}

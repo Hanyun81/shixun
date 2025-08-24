@@ -1,0 +1,87 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+    <meta charset="UTF-8">
+    <title>边栏图表测试页面</title>
+    <script src="{% static 'js/jquery-3.2.1.min.js' %}"></script>
+    <script src="{% static 'js/echarts.min.js' %}"></script>
+    <script src="{% static 'js/china.js' %}"></script>
+    <script src="{% static 'js/sidebar-charts.js' %}"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; }
+        .chart-container { width: 400px; height: 300px; border: 1px solid #ccc; margin: 10px 0; }
+        .data-display { background: #f8f9fa; padding: 10px; margin: 10px 0; border-radius: 4px; }
+        button { margin: 5px; padding: 10px 15px; background: #007bff; color: white; border: none; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .scrolling-data { overflow: hidden; white-space: nowrap; border: 1px solid #00bfff; height: 40px; line-height: 40px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>边栏图表测试页面</h1>
+    
+    <div class="test-section">
+        <h3>1. 测试数据</h3>
+        <button onclick="loadTestData()">加载测试数据</button>
+        <div id="data-result" class="data-display"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>2. 房价排行榜图表（echarts_4）</h3>
+        <div id="echarts_4" class="chart-container"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>3. 省份排行榜图表（echarts_5）</h3>
+        <div id="echarts_5" class="chart-container"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>4. 滚动数据</h3>
+        <div id="scrollingData" class="scrolling-data"></div>
+    </div>
+
+    <script>
+        // 全局变量
+        let provinceData = [];
+        let changeData = [];
+        
+        // 测试数据
+        const testData = [
+            {name: '北京市', value: 50000},
+            {name: '上海市', value: 45000},
+            {name: '广东省', value: 35000},
+            {name: '浙江省', value: 30000},
+            {name: '江苏省', value: 25000},
+            {name: '福建省', value: 20000},
+            {name: '山东省', value: 18000},
+            {name: '四川省', value: 15000}
+        ];
+        
+        // 加载测试数据
+        function loadTestData() {
+            provinceData = testData;
+            changeData = testData.map(item => ({name: item.name, value: Math.random() * 10 - 5}));
+            
+            document.getElementById('data-result').innerHTML = `
+                <h4>测试数据加载成功：</h4>
+                <p><strong>数据数量：</strong>${provinceData.length}</p>
+                <pre>${JSON.stringify(provinceData.slice(0, 3), null, 2)}</pre>
+            `;
+            
+            // 更新边栏图表
+            if (window.updateSidebarCharts) {
+                window.updateSidebarCharts(provinceData, changeData);
+            }
+        }
+
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('边栏图表测试页面加载完成');
+            // 默认加载测试数据
+            loadTestData();
+        });
+    </script>
+</body>
+</html> 

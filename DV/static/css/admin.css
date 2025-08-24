@@ -1,0 +1,72 @@
+body{ color:#333; font-size:13px;} /* 设置全局字体颜色和大小 */
+input,select,textarea{color:#333;} /* 设置输入元素的字体颜色 */
+.bg{ width:100%; height:100%; position:absolute; background:url(../img/bg.jpg) } /* 背景图片样式 */
+.panel{background:#ffffff;} /* 面板背景颜色 */
+form .form-group:last-child{padding-bottom:0;} /* 表单组最后一项的下边距 */
+.passcode{position:absolute;right:0;bottom:0;height:32px;margin:1px;border-left:solid 1px #ddd;text-align:center;line-height:32px;border-radius:0 4px 4px 0;} /* 密码框样式 */
+ul,li{ list-style-type:none;} /* 移除ul和li的默认样式 */
+
+.lefter{position:relative;float:left;width:180px;margin-right:-180px;background:#e6f2fb;text-align:center;} /* 左侧菜单样式 */
+.righter{float:right;width:100%;padding-top:15px;background:#e6f2fb;} /* 右侧内容样式 */
+.mainer{margin-left:px;} /* 主内容区域的左边距 */
+.field-icon-right .icon{ bottom:0px; top:auto} /* 字段图标定位 */
+.logo{ float:left; color:#FFF; margin-top:10px; line-height:45px;} /* logo样式 */
+.logo img{ float:left; margin-right:10px;} /* logo图片样式 */
+/********头部******/
+.header{height:70px; overflow:hidden; background:url(../img/bg.jpg) no-repeat 0 -1000px; } /* 头部高度及背景图片 */
+.head-l{ float:left; margin-top:17px; margin-left:200px; } /* 头部左侧内容样式 */
+.head-l .button{ padding:8px 15px;} /* 头部按钮样式 */
+.head-l .bg-blue:hover{ background-color:#03b6fd;} /* 头部蓝色背景按钮hover效果 */
+.leftnav{width:180px; height:100%; position:fixed; top:70px; left:0px;} /* 左侧导航栏样式 */
+.leftnav-title { height:50px; background:url(../img/bg.jpg) no-repeat 0 -1000px;  color:#FFF; padding-left:22px;  font-size:14px; line-height:50px;} /* 左侧导航栏标题样式 */
+.leftnav-title span{ margin-right:10px;} /* 左侧导航栏标题内span样式 */
+.leftnav h2{ padding:10px 0 10px 22px; transition:all .1s ease-in-out; display:block; cursor:pointer; font-weight:bold; font-size:14px; border-top:1px solid #b5cfd9;} /* 左侧导航栏h2样式 */
+.leftnav h2.on{ color:#09c;} /* 左侧导航栏h2选中样式 */
+.leftnav .border-bottom{ border-bottom:1px solid #b5cfd9;} /* 左侧导航栏底部边框 */
+.leftnav h2 span{ margin-right:10px;} /* 左侧导航栏h2内span样式 */
+.leftnav h2:hover{ color:#09c;} /* 左侧导航栏h2hover效果 */
+.leftnav ul {display:none; border-top:1px solid #b5cfd9; padding:5px 0; opacity:1;} /* 左侧导航栏ul默认隐藏 */
+.leftnav ul li{ list-style-type:none;  } /* 左侧导航栏li默认样式 */
+.leftnav ul li a{ display:block;padding-left:30px;line-height:30px; } /* 左侧导航栏链接样式 */
+.leftnav ul li span{ margin-right:8px;} /* 左侧导航栏链接内span样式 */
+.leftnav ul li a:hover,.leftnav ul li a.on{ color:#09c;} /* 左侧导航栏链接hover和选中效果 */
+
+/***主要内容***/
+.admin{background:#ffffff;position:fixed;border-left:solid 1px #b5cfd9;right:0;bottom:0;top:110px;left:180px; padding:15px; padding-right:0px; padding-bottom:0px; overflow:auto; border-top:1px solid #b5cfd9; padding-right:15px;} /* 管理员面板样式 */
+.content{width:100%;} /* 内容区域宽度 */
+.body-content{padding:20px 0; overflow:hidden;} /* 内容区域的内边距和溢出隐藏 */
+.content .title{ border-bottom:1px solid #dfdfdf; line-height:35px; font-size:14px; font-weight:bold; color:#09c} /* 内容标题样式 */
+.form-x .form-group .label{ width:10%;} /* 表单x标签样式 */
+.form-x .form-button { margin-left:10%;} /* 表单x按钮样式 */
+.w50 { width:25%; float:left;} /* 宽度为50%的浮动元素 */
+.form-x .tipss{ float:left; padding-left:10px; color:#888; line-height:42px;} /* 表单x提示信息样式 */
+.input-help { float:left; line-height:30px;} /* 输入帮助信息样式 */
+.input-help li{ float:left;margin-left:10px;} /* 输入帮助信息列表项样式 */
+.bread{ margin-left:190px; margin-top:4px;} /* 面包屑导航样式 */
+.bread li{ float:left;} /* 面包屑导航列表项样式 */
+.label label{ font-weight:normal; color:#333;} /* 标签内标签样式 */
+.form-group{ margin-bottom:12px;} /* 表单组底部外边距 */
+.button{ padding:10px 15px;} /* 按钮样式 */
+.form-group .field .file{ background:#FFF; border:0px;} /* 表单组字段文件样式 */
+.form-group .field input[type=radio]{ vertical-align:middle; line-height:35px; margin-right:5px;} /* 表单组字段单选按钮样式 */
+.form-group .radio { line-height:35px;} /* 表单组单选按钮行高 */
+.table th{ text-align:center;} /* 表格表头文本居中 */
+.table td { vertical-align:middle;} /* 表格单元格文本垂直居中 */
+.tip img{width:100px; height:100px;} /* 提示信息图片样式 */
+.clear{ clear:both; overflow:hidden;} /* 清除浮动 */
+.pagelist {padding:10px 0; text-align:center;} /* 分页列表样式 */
+.pagelist span,.pagelist a{ border-radius:3px; border:1px solid #dfdfdf;display:inline-block; padding:5px 12px;} /* 分页列表项和链接样式 */
+.pagelist a{ margin:0 3px;} /* 分页列表链接间距 */
+.pagelist span.current{ background:#09F; color:#FFF; border-color:#09F; margin:0 2px;} /* 分页列表当前项样式 */
+.pagelist a:hover{background:#09F; color:#FFF; border-color:#09F; } /* 分页列表链接hover效果 */
+.pagelist label{ padding-left:15px; color:#999;} /* 分页列表标签样式 */
+.pagelist label b{color:red; font-weight:normal; margin:0 3px;} /* 分页列表标签内加粗样式 */
+
+.search{ overflow:hidden;} /* 搜索栏溢出隐藏 */
+.search li{float:left; margin-right:15px; line-height:35px;} /* 搜索栏列表项样式 */
+
+.button.bg-main.icon-check-square-o{ padding:10px 30px;} /* 带图标的主按钮样式 */
+.button.bg-main.icon-check-square-o:hover{ background:#08bbe1;} /* 带图标的主按钮hover效果 */
+input[type="checkbox"], input[type="radio"]{ width:15px; height:15px; vertical-align:-3px; margin-right:5px;} /* 单选和复选框样式 */
+
+textarea[name=content]{width:100%; height:500px; border:1px solid #ddd; border-radius:3px; -webkit-border-radius:3px;} /* 内容文本区域样式 */

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+    <meta charset="UTF-8">
+    <title>时间筛选测试页面</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; }
+        select, button { margin: 5px; padding: 10px 15px; }
+        .result { margin-top: 10px; padding: 10px; background: #f8f9fa; border-left: 4px solid #007bff; }
+        .data-item { margin: 5px 0; padding: 5px; background: #e9ecef; }
+    </style>
+</head>
+<body>
+    <h1>时间筛选测试页面</h1>
+    
+    <div class="test-section">
+        <h3>1. 选择时间</h3>
+        <select id="dateSelect">
+            <option value="">加载中...</option>
+        </select>
+        <button onclick="loadAvailableDates()">刷新时间列表</button>
+        <div id="date-result" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>2. 测试中国数据</h3>
+        <button onclick="testChinaData()">获取中国数据</button>
+        <div id="china-result" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>3. 测试四川数据</h3>
+        <button onclick="testSichuanData()">获取四川数据</button>
+        <div id="sichuan-result" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>4. 页面跳转测试</h3>
+        <button onclick="goToChinaPage()">跳转到中国页面</button>
+        <button onclick="goToSichuanPage()">跳转到四川页面</button>
+    </div>
+
+    <script>
+        // 页面加载时获取可用时间
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAvailableDates();
+        });
+        
+        // 加载可用的时间列表
+        async function loadAvailableDates() {
+            try {
+                const response = await fetch('/DV/api/available_dates');
+                const data = await response.json();
+                
+                const dateSelect = document.getElementById('dateSelect');
+                dateSelect.innerHTML = '';
+                
+                data.dates.forEach(date => {
+                    const option = document.createElement('option');
+                    option.value = date;
+                    option.textContent = date;
+                    dateSelect.appendChild(option);
+                });
+                
+                document.getElementById('date-result').innerHTML = `
+                    <h4>可用时间列表：</h4>
+                    <p><strong>总时间数：</strong>${data.total_dates}</p>
+                    <p><strong>最新时间：</strong>${data.latest_date}</p>
+                    <p><strong>所有时间：</strong>${data.dates.join(', ')}</p>
+                `;
+            } catch (error) {
+                document.getElementById('date-result').innerHTML = `<p style="color: red;">错误：${error.message}</p>`;
+            }
+        }
+        
+        // 测试中国数据
+        async function testChinaData() {
+            const selectedDate = document.getElementById('dateSelect').value;
+            if (!selectedDate) {
+                alert('请先选择时间');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/DV/show/?date=${selectedDate}`);
+                const html = await response.text();
+                
+                // 这里只是简单显示响应，实际应该解析HTML获取数据
+                document.getElementById('china-result').innerHTML = `
+                    <h4>中国数据测试结果：</h4>
+                    <p><strong>选择时间：</strong>${selectedDate}</p>
+                    <p><strong>响应状态：</strong>成功</p>
+                    <p><strong>响应长度：</strong>${html.length} 字符</p>
+                `;
+            } catch (error) {
+                document.getElementById('china-result').innerHTML = `<p style="color: red;">错误：${error.message}</p>`;
+            }
+        }
+        
+        // 测试四川数据
+        async function testSichuanData() {
+            const selectedDate = document.getElementById('dateSelect').value;
+            if (!selectedDate) {
+                alert('请先选择时间');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/DV/sichuan/?date=${selectedDate}`);
+                const html = await response.text();
+                
+                document.getElementById('sichuan-result').innerHTML = `
+                    <h4>四川数据测试结果：</h4>
+                    <p><strong>选择时间：</strong>${selectedDate}</p>
+                    <p><strong>响应状态：</strong>成功</p>
+                    <p><strong>响应长度：</strong>${html.length} 字符</p>
+                `;
+            } catch (error) {
+                document.getElementById('sichuan-result').innerHTML = `<p style="color: red;">错误：${error.message}</p>`;
+            }
+        }
+        
+        // 页面跳转函数
+        function goToChinaPage() {
+            const selectedDate = document.getElementById('dateSelect').value;
+            const url = selectedDate ? `/DV/show/?date=${selectedDate}` : '/DV/show/';
+            window.open(url, '_blank');
+        }
+        
+        function goToSichuanPage() {
+            const selectedDate = document.getElementById('dateSelect').value;
+            const url = selectedDate ? `/DV/sichuan/?date=${selectedDate}` : '/DV/sichuan/';
+            window.open(url, '_blank');
+        }
+    </script>
+</body>
+</html> 

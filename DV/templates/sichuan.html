@@ -1,0 +1,318 @@
+{% extends 'index.html' %}
+{% load static  %}
+{% block head %}
+    <meta charset="UTF-8">
+    <title>四川省各地区房价</title>
+    <!--引用的资源 -->
+    <script src="{% static 'js/jquery-2.1.1.min.js' %}"></script>
+    
+    {# 数据传递脚本块 - 从Django后端接收数据并传递给前端JavaScript #}
+    <script>
+        // 从Django后端接收四川城市房价数据（JSON格式）
+        var provinceData = {{ province_data|safe }};
+        
+        // 从Django后端接收环比变化数据（JSON格式）
+        var changeData = {{ change_data|safe }};
+        
+        // 当前时间
+        var currentDate = '{{ current_date|default:"" }}';
+
+        // 在浏览器控制台输出数据，用于调试
+        console.log('四川城市房价数据:', provinceData);
+        console.log('环比变化数据:', changeData);
+        console.log('当前时间:', currentDate);
+    </script>
+
+
+    <link rel="stylesheet" href="{% static 'css/common.css' %}">
+    <link rel="stylesheet" href="{% static 'css/map.css' %}">
+    {# 时间控件样式文件 #}
+    <link rel="stylesheet" href="{% static 'css/time-controls.css' %}">
+{% endblock %}
+{% block content %}
+    <div class="data">
+        <div class="data-title">
+            <div class="title-center">四川省各地区房价数据分析概览</div>
+            
+            <!-- 时间切换控件 -->
+            <div class="time-controls" id="timeControls">
+                <label for="timeSelect">选择时间：</label>
+                <select id="timeSelect">
+                    <option value="">加载中...</option>
+                </select>
+                <button onclick="applyTimeSelection()">应用</button>
+                <button onclick="refreshTimeList()">刷新</button>
+                <div class="current-time-display" id="currentTimeDisplay">
+                    当前时间：{{ current_date|default:"最新数据" }}
+                </div>
+            </div>
+        </div>
+        <div class="data-content">
+            <div class="con-left fl">
+                <div class="info boxstyle" style="height: 750px;">
+                    <div class="title">YEAR</div>
+                    <div class="info-main">
+                        <div id="echarts_1" style="height: 700px;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="con-center fl">
+                <div class="map-num">
+                    <p>四川省各地区平均房价（元/㎡）</p>
+                </div>
+                <!-- 四川地图容器 -->
+                <div class="cen-top map" id="sichuan-map" style="width: 100%; height: 600px;"></div>
+            </div>
+
+            <div class="con-right fr">
+                <div class="right-top boxstyle" style="height: 505px;">
+                    <div class="title">
+                        <div id="scrollingData"></div>
+                        <span>市/区房价排行</span>
+                    </div>
+                    <div id="echarts_4" class="charts"></div>
+                </div>
+                <!--  -->
+                <div class="right-bottom boxstyle" style="margin-top: 16px; height: 240px;">
+                    <div class="title"><span>市/区房价排行</span></div>
+                    <div id="echarts_5" class="charts" style="height: 190px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<!--引用的资源 -->
+<script src="{% static 'js/echarts.min.js' %}"></script>
+<script src="{% static 'js/sidebar-charts.js' %}"></script>
+
+<!-- 时间控件功能脚本 -->
+<script>
+    // 页面加载完成后初始化时间控件
+    document.addEventListener('DOMContentLoaded', function() {
+        loadAvailableDates();
+    });
+    
+    // 加载可用的时间列表
+    async function loadAvailableDates() {
+        try {
+            const timeControls = document.getElementById('timeControls');
+            timeControls.classList.add('loading');
+            
+            const response = await fetch('/DV/api/available_dates');
+            const data = await response.json();
+            
+            const timeSelect = document.getElementById('timeSelect');
+            timeSelect.innerHTML = '';
+            
+            // 添加默认选项
+            const defaultOption = document.createElement('option');
+            defaultOption.value = '';
+            defaultOption.textContent = '最新数据';
+            timeSelect.appendChild(defaultOption);
+            
+            // 添加时间选项
+            data.dates.forEach(date => {
+                const option = document.createElement('option');
+                option.value = date;
+                option.textContent = date;
+                
+                // 如果是当前时间，设置为选中
+                if (date === currentDate) {
+                    option.selected = true;
+                }
+                
+                timeSelect.appendChild(option);
+            });
+            
+            timeControls.classList.remove('loading');
+            console.log('时间列表加载成功:', data.dates);
+            
+        } catch (error) {
+            console.error('加载时间列表失败:', error);
+            document.getElementById('timeSelect').innerHTML = '<option value="">加载失败</option>';
+            document.getElementById('timeControls').classList.remove('loading');
+        }
+    }
+    
+    // 刷新时间列表
+    function refreshTimeList() {
+        loadAvailableDates();
+    }
+    
+    // 应用时间选择
+    function applyTimeSelection() {
+        const selectedDate = document.getElementById('timeSelect').value;
+        const currentUrl = new URL(window.location);
+        
+        if (selectedDate) {
+            // 添加时间参数
+            currentUrl.searchParams.set('date', selectedDate);
+        } else {
+            // 移除时间参数（使用最新数据）
+            currentUrl.searchParams.delete('date');
+        }
+        
+        // 跳转到新URL
+        window.location.href = currentUrl.toString();
+    }
+    
+    // 监听时间选择器的回车键
+    document.getElementById('timeSelect').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            applyTimeSelection();
+        }
+    });
+    
+    // 更新时间显示
+    function updateTimeDisplay(date) {
+        const display = document.getElementById('currentTimeDisplay');
+        if (date) {
+            display.textContent = `当前时间：${date}`;
+        } else {
+            display.textContent = '当前时间：最新数据';
+        }
+    }
+    
+    // 初始化时更新时间显示
+    updateTimeDisplay(currentDate);
+    
+    // 初始化边栏图表
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(() => {
+            if (window.initSidebarCharts) {
+                window.initSidebarCharts();
+            }
+        }, 1000);
+    });
+</script>
+
+<!-- 四川地图初始化脚本 -->
+<script>
+    // 使用后端传递的真实数据
+    const sichuanData = (provinceData || []).map(function(item){
+        return { name: item.name, value: Number(item.value) };
+    });
+
+    // 注册四川地图
+    async function registerSichuanMap() {
+        try {
+            const res = await fetch("{% static 'js/sichuan_map.json' %}");
+            const geojson = await res.json();
+            echarts.registerMap('sichuan', geojson);
+            console.log('四川地图注册成功');
+        } catch (e) {
+            console.error('四川地图注册失败:', e);
+        }
+    }
+
+    // 名称匹配：尝试去除/添加常见后缀进行匹配
+    function buildMatchedData(rawData, featureNames) {
+        function variants(name) {
+            const base = name.replace(/(市|自治州)$/u, '');
+            return [
+                name,
+                base,
+                base + '市',
+                base + '自治州',
+            ];
+        }
+        const map = new Map();
+        rawData.forEach(function(d){
+            variants(d.name).forEach(function(v){
+                if (!map.has(v)) map.set(v, d.value);
+            });
+        });
+        // 以geojson中的名称为准，生成完整的数据数组
+        return featureNames.map(function(n){
+            const v = map.has(n) ? map.get(n) : null;
+            return { name: n, value: v };
+        });
+    }
+
+    // 初始化四川地图
+    async function initSichuanMap() {
+        try {
+            // 确保已注册地图
+            await registerSichuanMap();
+
+            // 获取地图容器
+            const mapContainer = document.getElementById('sichuan-map');
+            if (!mapContainer) {
+                console.error('找不到四川地图容器');
+                return;
+            }
+
+            // 初始化ECharts实例
+            const chart = echarts.init(mapContainer);
+
+            // 读取地图要素名称
+            const mapObj = echarts.getMap('sichuan');
+            const featureNames = (mapObj && mapObj.geoJson && mapObj.geoJson.features)
+                ? mapObj.geoJson.features.map(function(f){ return f.properties && (f.properties.name || f.properties.NAME || f.name); })
+                : [];
+
+            // 构建与地图要素匹配的数据
+            const dataForSeries = buildMatchedData(sichuanData, featureNames);
+
+            // 计算渐变范围（过滤无效值）
+            const values = dataForSeries.map(function(d){ return d.value; }).filter(function(v){ return typeof v === 'number' && isFinite(v); });
+            let minValue = Math.min.apply(null, values);
+            let maxValue = Math.max.apply(null, values);
+            if (!isFinite(minValue) || !isFinite(maxValue)) { minValue = 0; maxValue = 1; }
+            if (minValue === maxValue) { minValue = 0; if (maxValue === 0) maxValue = 1; }
+
+            // 配置地图选项
+            const option = {
+                title: { text: '', left: 'center' },
+                tooltip: {
+                    trigger: 'item',
+                    formatter: function(params){
+                        var val = (typeof params.value === 'number' && isFinite(params.value)) ? params.value + ' 元/㎡' : '无数据';
+                        return params.name + ': ' + val;
+                    }
+                },
+                visualMap: {
+                    type: 'continuous',
+                    min: minValue,
+                    max: maxValue,
+                    left: 'left',
+                    bottom: 10,
+                    text: ['高', '低'],
+                    calculable: true,
+                    inRange: { color: ['#e0f3f8', '#abd9e9', '#74add1', '#4575b4', '#313695'] },
+                    textStyle: { color: '#ffffff' }
+                },
+                series: [{
+                    name: '四川省房价',
+                    type: 'map',
+                    map: 'sichuan',
+                    roam: true,
+                    label: { show: true, color: '#444', fontSize: 10, lineHeight: 14 },
+                    data: dataForSeries
+                }]
+            };
+
+            // 设置配置项
+            chart.setOption(option);
+            
+            // 响应窗口大小变化
+            window.addEventListener('resize', function() { chart.resize(); });
+
+            console.log('四川地图初始化成功');
+
+        } catch (error) {
+            console.error("四川地图初始化错误:", error);
+            const mapContainer = document.getElementById('sichuan-map');
+            if (mapContainer) {
+                mapContainer.innerHTML = `<p style="color:red; text-align:center; padding:20px;">地图加载失败: ${error.message}</p>`;
+            }
+        }
+    }
+    
+    // 页面加载完成后初始化地图
+    document.addEventListener('DOMContentLoaded', function() {
+        // 等待ECharts和四川地图数据加载完成
+        setTimeout(initSichuanMap, 800);
+    });
+</script>
+{% endblock %}

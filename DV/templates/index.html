@@ -1,0 +1,38 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="renderer" content="webkit">
+    <title>中国房价数据分析系统</title>
+    <link rel="stylesheet" href="{% static 'css/pintuer.css' %}">
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+    <script src="{% static 'js/jquery-3.2.1.min.js' %}" type="text/javascript"></script>
+
+    <style>
+        html, body {
+            height: 92.5%;
+        }
+    </style>
+    {% block head %}{% endblock %}
+</head>
+<body style="height: 100%;">
+    <div class="header bg-main">
+        <div class="logo margin-big-left fadein-top">
+            <h1>
+                <img src="{% static 'img/doi.jpeg' %}" class="radius-circle rotate-hover" height="50" alt="" />
+                实训一组
+            </h1>
+        </div>
+        <div class="head-l">
+            <a href="javascript:void(0)" onclick="window.location.href='{% url 'DV:show' %}'" class="button">中国数据可视化</a> &nbsp;&nbsp;
+            <a href="javascript:void(0)" onclick="window.location.href='{% url 'DV:sichuan' %}'" class="button">四川数据可视化</a> &nbsp;&nbsp;
+            <a href="javascript:void(0)" onclick="window.location.href='{% url 'DV:trend' %}'" class="button">趋势分析</a>
+        </div>
+    </div>
+
+    {% block content %}{% endblock %}
+</body>
+</html>

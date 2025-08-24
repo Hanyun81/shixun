@@ -1,0 +1,148 @@
+/* 时间控件样式 */
+.time-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin: -20px 0 20px 0;  /* 增加底部边距，避免与地图重叠 */
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.171);
+    border-radius: 8px;
+    position: relative;  /* 添加相对定位 */
+    z-index: 10;  /* 确保在其他元素之上 */
+}
+
+.time-controls label {
+    color: #fff;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.time-controls select {
+    padding: 8px 12px;
+    border: 2px solid #00bfff;
+    border-radius: 6px;
+    background: #fff;
+    color: #333;
+    font-size: 14px;
+    cursor: pointer;
+    min-width: 150px;
+}
+
+.time-controls select:focus {
+    outline: none;
+    border-color: #ff6b6b;
+    box-shadow: 0 0 5px rgba(255, 107, 107, 0.3);
+}
+
+.time-controls button {
+    padding: 8px 16px;
+    background: #00bfff;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.3s;
+}
+
+.time-controls button:hover {
+    background: #0099cc;
+}
+
+.time-controls button:active {
+    background: #007a99;
+}
+
+.current-time-display {
+    color: #fff;
+    font-size: 14px;
+    font-weight: bold;
+    padding: 8px 12px;
+    background: rgba(0, 191, 255, 0.2);
+    border-radius: 6px;
+    border: 1px solid #00bfff;
+}
+
+.loading {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+/* 调整地图区域的布局，避免与时间控件重叠 */
+.con-center {
+    margin-top: 10px;  /* 增加顶部边距 */
+}
+
+.map-num {
+    margin-bottom: 10px;  /* 增加底部边距 */
+}
+
+.map-num p {
+    margin: 0;
+    padding: 5px 0;
+}
+
+/* 确保地图容器有足够空间 */
+.cen-top.map {
+    margin-top: 10px;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .time-controls {
+        flex-direction: column;
+        gap: 10px;
+        margin: 10px 0 15px 0;
+    }
+    
+    .time-controls select {
+        min-width: 120px;
+    }
+    
+    .time-controls button {
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+    
+    .current-time-display {
+        font-size: 12px;
+        padding: 6px 8px;
+    }
+}
+
+/* 动画效果 */
+.time-controls {
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 加载动画 */
+.time-controls.loading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border: 2px solid #00bfff;
+    border-top: 2px solid transparent;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+} 

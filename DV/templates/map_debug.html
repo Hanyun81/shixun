@@ -1,0 +1,155 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+    <meta charset="UTF-8">
+    <title>地图调试页面</title>
+    <script src="{% static 'js/jquery-3.2.1.min.js' %}"></script>
+    <script src="{% static 'js/echarts.min.js' %}"></script>
+    <script src="{% static 'js/china.js' %}"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .debug-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; }
+        .map-container { width: 800px; height: 600px; border: 1px solid #ccc; margin: 20px 0; }
+        .data-display { background: #f8f9fa; padding: 10px; margin: 10px 0; border-radius: 4px; }
+        button { margin: 5px; padding: 10px 15px; background: #007bff; color: white; border: none; cursor: pointer; }
+        button:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+    <h1>地图调试页面</h1>
+    
+    <div class="debug-section">
+        <h3>1. 测试数据加载</h3>
+        <button onclick="testDataLoading()">加载测试数据</button>
+        <div id="data-result" class="data-display"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h3>2. 地图显示测试</h3>
+        <button onclick="initTestMap()">初始化测试地图</button>
+        <div id="map" class="map-container"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h3>3. 数据格式检查</h3>
+        <div id="format-check" class="data-display"></div>
+    </div>
+
+    <script>
+        // 测试数据
+        const testData = [
+            {name: '北京市', value: 50000},
+            {name: '上海市', value: 45000},
+            {name: '广东省', value: 35000},
+            {name: '浙江省', value: 30000},
+            {name: '江苏省', value: 25000}
+        ];
+        
+        // 全局变量
+        let currentData = [];
+        let currentChart = null;
+        
+        // 测试数据加载
+        function testDataLoading() {
+            currentData = testData;
+            document.getElementById('data-result').innerHTML = `
+                <h4>测试数据加载成功：</h4>
+                <pre>${JSON.stringify(testData, null, 2)}</pre>
+            `;
+            checkDataFormat();
+        }
+
+        // 初始化测试地图
+        function initTestMap() {
+            initMap(testData, '测试地图');
+        }
+
+        // 地图初始化函数
+        function initMap(data, title) {
+            const mapContainer = document.getElementById('map');
+            
+            if (currentChart) {
+                currentChart.dispose();
+            }
+            
+            currentChart = echarts.init(mapContainer);
+            
+            const values = data.map(item => item.value);
+            const minValue = Math.min(...values);
+            const maxValue = Math.max(...values);
+            
+            const option = {
+                title: {
+                    text: title,
+                    left: 'center'
+                },
+                tooltip: {
+                    trigger: 'item',
+                    formatter: function(params){
+                        var val = (typeof params.value === 'number' && isFinite(params.value)) ? params.value + ' 元/㎡' : '无数据';
+                        return params.name + ': ' + val;
+                    }
+                },
+                visualMap: {
+                    type: 'continuous',
+                    min: minValue,
+                    max: maxValue,
+                    left: 'left',
+                    bottom: 10,
+                    text: ['高', '低'],
+                    calculable: true,
+                    inRange: { color: ['#e0f3f8', '#abd9e9', '#74add1', '#4575b4', '#313695'] }, // 将颜色渐变改为与四川地图一致
+                    textStyle: { color: '#ffffff' }
+                },
+                series: [{
+                    name: '平均房价',
+                    type: 'map',
+                    map: 'china', // 使用'china'作为地图类型
+                    roam: true, // 允许缩放和拖动，如果你希望保持不变，可以设置为false
+                    label: {
+                        show: true,
+                        color: '#444',
+                        fontSize: 10,
+                        lineHeight: 14
+                    },
+                    data: data
+                }]
+            };
+            
+            currentChart.setOption(option);
+            console.log('地图初始化成功:', { data, option });
+        }
+        
+        // 检查数据格式
+        function checkDataFormat() {
+            if (currentData.length === 0) {
+                document.getElementById('format-check').innerHTML = '<p>没有数据</p>';
+                return;
+            }
+            
+            const sample = currentData[0];
+            const hasName = 'name' in sample;
+            const hasValue = 'value' in sample;
+            const nameType = typeof sample.name;
+            const valueType = typeof sample.value;
+            
+            document.getElementById('format-check').innerHTML = `
+                <h4>数据格式检查：</h4>
+                <p><strong>数据数量：</strong>${currentData.length}</p>
+                <p><strong>有name字段：</strong>${hasName}</p>
+                <p><strong>有value字段：</strong>${hasValue}</p>
+                <p><strong>name类型：</strong>${nameType}</p>
+                <p><strong>value类型：</strong>${valueType}</p>
+                <p><strong>示例数据：</strong></p>
+                <pre>${JSON.stringify(sample, null, 2)}</pre>
+            `;
+        }
+        
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('地图调试页面加载完成');
+        });
+    </script>
+</body>
+</html> 
